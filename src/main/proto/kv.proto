@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package kv;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+
+option java_multiple_files = true;
+option java_package = "com.example.kv.proto";
+option java_outer_classname = "KvProto";
+
+service KvService {
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc Range(RangeRequest) returns (stream RangeItem);
+  rpc Count(google.protobuf.Empty) returns (CountResponse);
+}
+
+message PutRequest {
+  string key = 1;
+  oneof value {
+    bytes data = 2;
+    google.protobuf.NullValue null_value = 3;
+  }
+}
+
+message PutResponse {
+  bool replaced_existing = 1;
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  bool found = 1;
+  oneof value {
+    bytes data = 2;
+    google.protobuf.NullValue null_value = 3;
+  }
+}
+
+message DeleteRequest {
+  string key = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
+}
+
+message RangeRequest {
+  string key_since = 1;
+  string key_to = 2;
+}
+
+message RangeItem {
+  string key = 1;
+  oneof value {
+    bytes data = 2;
+    google.protobuf.NullValue null_value = 3;
+  }
+}
+
+message CountResponse {
+  int64 count = 1;
+}
